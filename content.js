@@ -2178,7 +2178,11 @@
       if (!color) return { name: 'Unknown', tier: 'blue' };
       const c = color.toLowerCase().replace(/\s/g, '');
       for (const [hex, data] of Object.entries(RARITY_MAP)) {
-        if (c.includes(hex.replace('#', ''))) return data;
+        // Return a COPY — callers (e.g. the ★ knife/glove override) mutate
+        // .tier, and returning the shared RARITY_MAP object by reference would
+        // permanently poison that color's rarity (knives share Covert red,
+        // which then makes every Covert weapon count as gold).
+        if (c.includes(hex.replace('#', ''))) return { ...data };
       }
       return { name: 'Unknown', tier: 'blue' };
     }
